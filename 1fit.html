@@ -1,0 +1,3228 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>1Fit — Твой персональный фитнес-трекер</title>
+    <style>
+        /* ==========================================
+           1. ДИЗАЙН-ТОКЕНЫ И ТЕМАТИЧЕСКИЕ ПАЛИТРЫ
+           ========================================== */
+        :root {
+            --bg-main: #0b0d14;
+            --bg-card: #151926;
+            --bg-card-hover: #1c2233;
+            --bg-elevated: #20273b;
+            --border-color: rgba(255, 255, 255, 0.09);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+
+            /* Мужская палитра */
+            --accent: #ff3b30;
+            --accent-secondary: #ff6b35;
+            --accent-glow: rgba(255, 59, 48, 0.35);
+            --accent-soft: rgba(255, 59, 48, 0.14);
+            --accent-gradient: linear-gradient(135deg, #ff3b30, #ff6b35);
+
+            --success: #10b981;
+            --success-soft: rgba(16, 185, 129, 0.16);
+            --warning: #f59e0b;
+            --danger: #ef4444;
+
+            --radius-lg: 20px;
+            --radius-md: 14px;
+            --radius-sm: 10px;
+            --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.38);
+        }
+
+        /* Женская палитра */
+        body.theme-female {
+            --accent: #ec4899;
+            --accent-secondary: #8b5cf6;
+            --accent-glow: rgba(236, 72, 153, 0.35);
+            --accent-soft: rgba(236, 72, 153, 0.15);
+            --accent-gradient: linear-gradient(135deg, #ec4899, #8b5cf6);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background-color 0.25s ease;
+        }
+
+        /* ==========================================
+           2. СТРУКТУРА МАКЕТА И НАВИГАЦИЯ
+           ========================================== */
+        .app-shell {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 14px 14px 96px 14px;
+        }
+
+        @media (min-width: 860px) {
+            .app-shell {
+                padding: 22px 26px 40px 26px;
+            }
+        }
+
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            background: rgba(21, 25, 38, 0.92);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 12px 16px;
+            margin-bottom: 18px;
+            box-shadow: var(--shadow-card);
+            position: sticky;
+            top: 8px;
+            z-index: 35;
+            backdrop-filter: blur(12px);
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo {
+            background: var(--accent-gradient);
+            color: #fff;
+            font-weight: 900;
+            font-size: 19px;
+            padding: 6px 12px;
+            border-radius: 12px;
+            box-shadow: 0 4px 14px var(--accent-glow);
+        }
+
+        .brand-subtitle {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .desktop-nav {
+            display: none;
+            gap: 6px;
+        }
+        @media (min-width: 860px) {
+            .desktop-nav {
+                display: flex;
+            }
+        }
+
+        .nav-tab-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-secondary);
+            font-size: 13.5px;
+            font-weight: 700;
+            padding: 9px 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .nav-tab-btn:hover {
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+        }
+        .nav-tab-btn.active {
+            background: var(--accent-soft);
+            color: var(--accent);
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .user-profile-pill {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 8px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .user-profile-pill:hover {
+            border-color: var(--accent);
+        }
+
+        .gender-switch {
+            display: flex;
+            background: var(--bg-main);
+            padding: 3px;
+            border-radius: 13px;
+            border: 1px solid var(--border-color);
+            gap: 3px;
+        }
+
+        .gender-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 7px 11px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .gender-btn.active {
+            background: var(--accent-gradient);
+            color: #fff;
+            box-shadow: 0 3px 10px var(--accent-glow);
+        }
+
+        /* Мобильный нижний таб-бар */
+        .mobile-tabbar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(21, 25, 38, 0.96);
+            backdrop-filter: blur(14px);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+            z-index: 45;
+        }
+        @media (min-width: 860px) {
+            .mobile-tabbar {
+                display: none;
+            }
+        }
+
+        .mob-tab {
+            flex: 1;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 6px 2px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        .mob-tab .tab-icon {
+            font-size: 18px;
+            line-height: 1;
+        }
+        .mob-tab.active {
+            color: var(--accent);
+            background: var(--accent-soft);
+        }
+
+        /* ==========================================
+           3. СЕКЦИИ И ОБЩИЕ ЭЛЕМЕНТЫ ИНТЕРФЕЙСА
+           ========================================== */
+        .view-section {
+            display: none;
+        }
+        .view-section.active {
+            display: block;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            margin-bottom: 18px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .program-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-size: 11.5px;
+            font-weight: 800;
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin-bottom: 6px;
+        }
+
+        .hero-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .hero-title {
+            font-size: 20px;
+            font-weight: 800;
+        }
+        @media (min-width: 640px) {
+            .hero-title {
+                font-size: 22px;
+            }
+        }
+
+        .hero-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .streak-pill {
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            color: #fbbf24;
+            padding: 7px 13px;
+            border-radius: 12px;
+            font-size: 12.5px;
+            font-weight: 800;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 11px;
+            background: var(--bg-main);
+            border-radius: 99px;
+            overflow: hidden;
+            margin-bottom: 14px;
+            border: 1px solid var(--border-color);
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--accent-gradient);
+            border-radius: 99px;
+            transition: width 0.35s ease;
+        }
+
+        .metrics-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .metric-box {
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 11px;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 17px;
+            font-weight: 900;
+        }
+
+        .metric-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .btn-primary {
+            background: var(--accent-gradient);
+            border: none;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 800;
+            padding: 10px 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 14px var(--accent-glow);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: transform 0.12s;
+        }
+        .btn-primary:active {
+            transform: scale(0.97);
+        }
+
+        .btn-secondary {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            font-size: 13px;
+            font-weight: 700;
+            padding: 10px 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: background 0.15s, border-color 0.15s;
+        }
+        .btn-secondary:hover {
+            border-color: var(--accent);
+        }
+
+        .btn-danger-soft {
+            background: rgba(239, 68, 68, 0.14);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            color: #fca5a5;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 10px 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        /* ==========================================
+           4. ЗАДАЧИ И КАРТОЧКИ УПРАЖНЕНИЙ
+           ========================================== */
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .filter-chips {
+            display: flex;
+            gap: 7px;
+            overflow-x: auto;
+            padding-bottom: 3px;
+            scrollbar-width: none;
+        }
+        .filter-chips::-webkit-scrollbar {
+            display: none;
+        }
+
+        .chip-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 8px 13px;
+            border-radius: 20px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .chip-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .action-btns-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .add-task-panel {
+            background: var(--bg-card);
+            border: 1.5px solid var(--accent);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            margin-bottom: 18px;
+            display: none;
+        }
+        .add-task-panel.open {
+            display: block;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        @media (min-width: 680px) {
+            .form-grid.cols-4 {
+                grid-template-columns: 2fr 1fr 1fr 1fr;
+            }
+            .form-grid.cols-2 {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .form-control {
+            width: 100%;
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 11px 12px;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+            font-family: inherit;
+        }
+        .form-control:focus {
+            border-color: var(--accent);
+        }
+
+        .tasks-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .task-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: border-color 0.2s, background 0.2s;
+        }
+        .task-card:hover {
+            background: var(--bg-card-hover);
+            border-color: rgba(255, 255, 255, 0.16);
+        }
+        .task-card.completed {
+            opacity: 0.72;
+            background: rgba(21, 25, 38, 0.6);
+        }
+
+        .task-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .task-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .task-checkbox {
+            width: 28px;
+            height: 28px;
+            border-radius: 9px;
+            border: 2px solid var(--text-muted);
+            background: transparent;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            font-size: 15px;
+            font-weight: 900;
+        }
+        .task-card.completed .task-checkbox {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        .task-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .task-card.completed .task-title {
+            text-decoration: line-through;
+            color: var(--text-secondary);
+        }
+
+        .task-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .cat-tag {
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 11px;
+        }
+
+        .task-actions {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .action-pill-btn {
+            height: 36px;
+            padding: 0 11px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .action-pill-btn:hover {
+            border-color: var(--accent);
+        }
+        .action-pill-btn.how-btn {
+            background: rgba(245, 158, 11, 0.14);
+            border-color: rgba(245, 158, 11, 0.35);
+            color: #fbbf24;
+        }
+        .action-pill-btn.video-btn {
+            background: rgba(56, 189, 248, 0.14);
+            border-color: rgba(56, 189, 248, 0.35);
+            color: #38bdf8;
+        }
+        .action-pill-btn.timer-btn {
+            background: var(--accent-soft);
+            border-color: transparent;
+            color: var(--accent);
+            font-weight: 800;
+        }
+        .action-pill-btn.del-btn {
+            width: 36px;
+            padding: 0;
+            justify-content: center;
+            color: var(--text-secondary);
+        }
+        .action-pill-btn.del-btn:hover {
+            border-color: var(--danger);
+            color: #fca5a5;
+        }
+
+        /* ==========================================
+           5. ВИДЕО-ГИД И АНИМАТОР ТЕХНИКИ
+           ========================================== */
+        .video-viewport-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #070911;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .video-viewport-wrap canvas,
+        .video-viewport-wrap video,
+        .video-viewport-wrap iframe {
+            width: 100%;
+            height: 100%;
+            display: block;
+            border: none;
+        }
+
+        .phase-hud-bar {
+            position: absolute;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            background: rgba(11, 13, 20, 0.86);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 12px;
+            padding: 9px 13px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        .phase-pill {
+            background: var(--accent-gradient);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 99px;
+        }
+
+        .embed-fallback-banner {
+            display: none;
+            margin-top: 10px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            color: #fde68a;
+            font-size: 12.5px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .embed-fallback-banner.visible {
+            display: flex;
+        }
+
+        .video-controls-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .video-catalog-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+        @media (min-width: 720px) {
+            .video-catalog-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .video-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: var(--shadow-card);
+        }
+
+        /* ==========================================
+           6. ТАЙМЕР ТРЕНИРОВОК (ОБРАТНЫЙ ОТСЧЁТ И СЕКУНДОМЕР)
+           ========================================== */
+        .timer-container {
+            max-width: 540px;
+            margin: 0 auto;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 22px 18px;
+            box-shadow: var(--shadow-card);
+            text-align: center;
+        }
+
+        .timer-modes {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: var(--bg-main);
+            padding: 4px;
+            border-radius: 13px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 16px;
+            gap: 4px;
+        }
+
+        .mode-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 700;
+            padding: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        .mode-btn.active {
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+        }
+
+        .ring-wrapper {
+            position: relative;
+            width: 224px;
+            height: 224px;
+            margin: 0 auto 18px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ring-svg {
+            position: absolute;
+            inset: 0;
+            transform: rotate(-90deg);
+        }
+
+        .ring-bg {
+            fill: none;
+            stroke: var(--bg-main);
+            stroke-width: 11;
+        }
+
+        .ring-progress {
+            fill: none;
+            stroke: var(--accent);
+            stroke-width: 11;
+            stroke-linecap: round;
+            stroke-dasharray: 628;
+            stroke-dashoffset: 0;
+            transition: stroke-dashoffset 0.25s linear, stroke 0.25s ease;
+        }
+
+        .timer-digits {
+            font-size: 44px;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.1;
+        }
+
+        .presets-grid {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-bottom: 14px;
+        }
+
+        .preset-btn {
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 7px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        .preset-btn.selected {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .custom-mins-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .timer-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .btn-timer-main {
+            flex: 1;
+            max-width: 180px;
+            padding: 14px 18px;
+            border-radius: 14px;
+            border: none;
+            background: var(--accent-gradient);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 6px 18px var(--accent-glow);
+        }
+
+        .btn-timer-reset {
+            padding: 14px 16px;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-finish-save {
+            width: 100%;
+            padding: 13px;
+            border-radius: 13px;
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            background: var(--success-soft);
+            color: #34d399;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .btn-finish-save:hover {
+            background: var(--success);
+            color: #064e3b;
+        }
+
+        /* ==========================================
+           7. ИСТОРИЯ ТРЕНИРОВОК
+           ========================================== */
+        .history-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .summary-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 14px 10px;
+            text-align: center;
+        }
+
+        .summary-val {
+            font-size: 20px;
+            font-weight: 900;
+            color: var(--accent);
+        }
+
+        .summary-lbl {
+            font-size: 11.5px;
+            color: var(--text-secondary);
+            margin-top: 3px;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .history-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 13px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hist-badge-gender {
+            padding: 3px 9px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+        .hist-badge-gender.male {
+            background: rgba(255, 59, 48, 0.16);
+            color: #ff6b35;
+        }
+        .hist-badge-gender.female {
+            background: rgba(236, 72, 153, 0.16);
+            color: #f472b6;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 18px;
+            background: var(--bg-card);
+            border: 1px dashed var(--border-color);
+            border-radius: var(--radius-lg);
+            color: var(--text-secondary);
+        }
+
+        /* ==========================================
+           8. МОДАЛЬНЫЕ ОКНА И ПОДТВЕРЖДЕНИЯ
+           ========================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(7, 9, 15, 0.86);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 100;
+            overflow-y: auto;
+        }
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 22px;
+            padding: 24px 20px;
+            max-width: 520px;
+            width: 100%;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+
+        .gender-cards-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 14px 0 18px 0;
+        }
+
+        .gender-select-card {
+            background: var(--bg-main);
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            padding: 16px 12px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.18s;
+        }
+        .gender-select-card.male.selected, .gender-select-card.male:hover {
+            border-color: #ff3b30;
+            background: rgba(255, 59, 48, 0.12);
+        }
+        .gender-select-card.female.selected, .gender-select-card.female:hover {
+            border-color: #ec4899;
+            background: rgba(236, 72, 153, 0.12);
+        }
+
+        .form-error {
+            color: #f87171;
+            font-size: 11.5px;
+            margin-top: 4px;
+            display: none;
+        }
+        .form-error.visible {
+            display: block;
+        }
+
+        .info-block {
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            font-size: 13px;
+        }
+        .info-block h4 {
+            font-size: 12.5px;
+            margin-bottom: 5px;
+            color: var(--accent);
+        }
+        .info-block ol, .info-block ul {
+            padding-left: 18px;
+            color: var(--text-secondary);
+        }
+        .info-block li {
+            margin-bottom: 4px;
+        }
+
+        /* Уведомление Toast */
+        .toast {
+            position: fixed;
+            bottom: 82px;
+            left: 50%;
+            transform: translateX(-50%) translateY(16px);
+            background: var(--bg-elevated);
+            border: 1px solid var(--accent);
+            color: #fff;
+            padding: 11px 18px;
+            border-radius: 28px;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s ease;
+            z-index: 120;
+            max-width: 92vw;
+            text-align: center;
+        }
+        @media (min-width: 860px) {
+            .toast {
+                bottom: 24px;
+            }
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==========================================
+         МОДАЛЬНОЕ ОКНО РЕГИСТРАЦИИ / ПРОФИЛЯ
+         ========================================== -->
+    <div id="onboarding-modal" class="modal-backdrop">
+        <div class="modal-card">
+            <div style="text-align: center; margin-bottom: 12px;">
+                <div class="brand-logo" style="display: inline-block; margin-bottom: 8px;">1Fit</div>
+                <h2 id="reg-modal-title" style="font-size: 21px;">Регистрация в 1Fit</h2>
+                <p style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;">
+                    Укажите <b>Имя</b> и <b>Отчество</b> и выберите пол для персонального плана тренировок
+                </p>
+            </div>
+
+            <div class="form-grid cols-2">
+                <div class="form-group">
+                    <label for="reg-firstname">Имя *</label>
+                    <input type="text" id="reg-firstname" class="form-control" placeholder="Например: Дмитрий" autocomplete="given-name">
+                    <div id="err-firstname" class="form-error">Введите имя</div>
+                </div>
+                <div class="form-group">
+                    <label for="reg-patronymic">Отчество *</label>
+                    <input type="text" id="reg-patronymic" class="form-control" placeholder="Например: Алексеевич" autocomplete="additional-name">
+                    <div id="err-patronymic" class="form-error">Введите отчество</div>
+                </div>
+            </div>
+
+            <div class="form-grid cols-2">
+                <div class="form-group">
+                    <label for="reg-lastname">Фамилия (необязательно)</label>
+                    <input type="text" id="reg-lastname" class="form-control" placeholder="Например: Соколов" autocomplete="family-name">
+                </div>
+                <div class="form-group">
+                    <label for="reg-goal">Цель (необязательно)</label>
+                    <input type="text" id="reg-goal" class="form-control" placeholder="Тонус, сила, выносливость">
+                </div>
+            </div>
+
+            <div class="gender-cards-grid">
+                <div id="reg-card-male" class="gender-select-card male selected" data-gender="male">
+                    <div style="font-size: 30px; margin-bottom: 6px;">🏋️‍♂️</div>
+                    <div style="font-weight: 800; font-size: 15px;">Мужской</div>
+                    <div style="font-size: 11.5px; color: var(--text-secondary); margin-top: 2px;">Сила, турник, бокс, кардио</div>
+                </div>
+                <div id="reg-card-female" class="gender-select-card female" data-gender="female">
+                    <div style="font-size: 30px; margin-bottom: 6px;">🧘‍♀️</div>
+                    <div style="font-weight: 800; font-size: 15px;">Женский</div>
+                    <div style="font-size: 11.5px; color: var(--text-secondary); margin-top: 2px;">Тонус, йога, пилатес, кардио</div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <button id="reg-cancel-btn" type="button" class="btn-secondary" style="display: none;">Отмена</button>
+                <button id="reg-submit-btn" type="button" class="btn-primary" style="flex: 1; padding: 14px; font-size: 15px;">
+                    ✅ Войти и сохранить профиль
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         МОДАЛЬНОЕ ОКНО «КАК СДЕЛАТЬ ЗАДАНИЕ»
+         ========================================== -->
+    <div id="howto-modal" class="modal-backdrop">
+        <div class="modal-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
+                <span class="program-badge" style="margin: 0;">📖 КАК СДЕЛАТЬ ЗАДАНИЕ</span>
+                <button id="howto-close-btn" type="button" class="action-pill-btn del-btn" title="Закрыть">✕</button>
+            </div>
+
+            <h3 id="howto-task-title" style="font-size: 19px; font-weight: 800; margin-bottom: 6px;">Название задачи</h3>
+            <div id="howto-task-meta" style="font-size: 12.5px; color: var(--text-secondary); margin-bottom: 14px;"></div>
+
+            <div class="info-block">
+                <h4>Пошаговая инструкция выполнения</h4>
+                <ol id="howto-steps-list"></ol>
+            </div>
+
+            <div class="info-block">
+                <h4>Техника безопасности и дыхание</h4>
+                <ul id="howto-safety-list"></ul>
+            </div>
+
+            <div class="info-block" style="margin-bottom: 16px;">
+                <h4>Частые ошибки</h4>
+                <ul id="howto-mistakes-list"></ul>
+            </div>
+
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button id="howto-open-video-btn" type="button" class="btn-secondary" style="flex: 1;">🎬 Смотреть видео-гид</button>
+                <button id="howto-start-timer-btn" type="button" class="btn-primary" style="flex: 1;">⏱️ Запустить таймер</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         МОДАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ ОЧИСТКИ ИСТОРИИ
+         ========================================== -->
+    <div id="confirm-clear-modal" class="modal-backdrop">
+        <div class="modal-card" style="max-width: 400px; text-align: center;">
+            <div style="font-size: 34px; margin-bottom: 8px;">🗑️</div>
+            <h3 style="font-size: 18px; margin-bottom: 8px;">Очистить всю историю?</h3>
+            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 18px;">
+                Все сохранённые записи о выполненных тренировках и задачах будут удалены без возможности восстановления.
+            </p>
+            <div style="display: flex; gap: 10px;">
+                <button id="confirm-clear-cancel" type="button" class="btn-secondary" style="flex: 1;">Отмена</button>
+                <button id="confirm-clear-ok" type="button" class="btn-danger-soft" style="flex: 1; background: var(--danger); color: #fff; border: none;">Да, очистить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Всплывающее уведомление -->
+    <div id="toast" class="toast">Готово</div>
+
+    <div class="app-shell">
+        <!-- Шапка -->
+        <header class="app-header">
+            <div class="brand-wrap">
+                <div class="brand-logo">1Fit</div>
+                <div>
+                    <div style="font-weight: 800; font-size: 15px;">Фитнес-планер</div>
+                    <div id="header-program-label" class="brand-subtitle">Мужской профиль</div>
+                </div>
+            </div>
+
+            <nav class="desktop-nav">
+                <button type="button" class="nav-tab-btn active" data-tab="tasks">📋 Задачи</button>
+                <button type="button" class="nav-tab-btn" data-tab="videos">🎬 Видео</button>
+                <button type="button" class="nav-tab-btn" data-tab="timer">⏱️ Таймер</button>
+                <button type="button" class="nav-tab-btn" data-tab="history">📊 История</button>
+            </nav>
+
+            <div class="header-right">
+                <button id="btn-edit-profile" type="button" class="user-profile-pill" title="Изменить профиль">
+                    👤 <span id="header-user-name">Профиль</span>
+                </button>
+                <div class="gender-switch">
+                    <button id="btn-gender-male" type="button" class="gender-btn active" data-gender="male">👨 Мужской</button>
+                    <button id="btn-gender-female" type="button" class="gender-btn" data-gender="female">👩 Женский</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- ==========================================
+             ВКЛАДКА 1: ЗАДАЧИ
+             ========================================== -->
+        <section id="tab-tasks" class="view-section active">
+            <div class="card">
+                <div class="hero-top">
+                    <div>
+                        <div id="program-badge" class="program-badge">МУЖСКАЯ ПРОГРАММА</div>
+                        <h1 id="hero-greeting" class="hero-title">План тренировок на сегодня</h1>
+                        <p id="hero-subdesc" class="hero-desc">Силовая и функциональная программа</p>
+                    </div>
+                    <div class="streak-pill">🔥 Серия: <span id="streak-count">1</span> дн.</div>
+                </div>
+
+                <div class="progress-track">
+                    <div id="daily-progress-bar" class="progress-fill"></div>
+                </div>
+
+                <div class="metrics-row">
+                    <div class="metric-box">
+                        <div id="metric-tasks" class="metric-value">0 / 0</div>
+                        <div class="metric-label">Задач выполнено</div>
+                    </div>
+                    <div class="metric-box">
+                        <div id="metric-kcal" class="metric-value">0 ккал</div>
+                        <div class="metric-label">Энергия за день</div>
+                    </div>
+                    <div class="metric-box">
+                        <div id="metric-mins" class="metric-value">0 мин</div>
+                        <div class="metric-label">Время практики</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <div id="category-filters" class="filter-chips">
+                    <button type="button" class="chip-btn active" data-cat="all">Все</button>
+                    <button type="button" class="chip-btn" data-cat="Сила">💪 Сила</button>
+                    <button type="button" class="chip-btn" data-cat="Кардио">⚡ Кардио</button>
+                    <button type="button" class="chip-btn" data-cat="Гибкость">🧘 Гибкость</button>
+                    <button type="button" class="chip-btn" data-cat="Привычки">💧 Привычки</button>
+                </div>
+
+                <div class="action-btns-group">
+                    <button id="btn-toggle-add-task" type="button" class="btn-primary">➕ Новая задача</button>
+                    <button id="btn-reset-day-plan" type="button" class="btn-secondary">🔄 Сбросить план</button>
+                </div>
+            </div>
+
+            <!-- Форма добавления своей задачи -->
+            <div id="add-task-panel" class="add-task-panel">
+                <div style="font-weight: 800; font-size: 15px; margin-bottom: 12px;">Добавить задачу в текущий план</div>
+                <div class="form-grid cols-4">
+                    <div class="form-group">
+                        <label for="new-task-title">Название задачи *</label>
+                        <input type="text" id="new-task-title" class="form-control" placeholder="Например: Приседания с гантелями">
+                    </div>
+                    <div class="form-group">
+                        <label for="new-task-cat">Категория</label>
+                        <select id="new-task-cat" class="form-control">
+                            <option value="Сила">Сила</option>
+                            <option value="Кардио">Кардио</option>
+                            <option value="Гибкость">Гибкость</option>
+                            <option value="Привычки">Привычки</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="new-task-mins">Минут</label>
+                        <input type="number" id="new-task-mins" class="form-control" value="15" min="1" max="240">
+                    </div>
+                    <div class="form-group">
+                        <label for="new-task-kcal">Ккал</label>
+                        <input type="number" id="new-task-kcal" class="form-control" value="120" min="0" max="2000">
+                    </div>
+                </div>
+
+                <div class="form-grid cols-2">
+                    <div class="form-group">
+                        <label for="new-task-howto">Как сделать (описание / шаги)</label>
+                        <input type="text" id="new-task-howto" class="form-control" placeholder="Опишите технику и порядок выполнения">
+                    </div>
+                    <div class="form-group">
+                        <label for="new-task-video">Ссылка на видео (YouTube или .mp4/.webm)</label>
+                        <input type="text" id="new-task-video" class="form-control" placeholder="https://... (необязательно)">
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                    <button id="btn-cancel-add-task" type="button" class="btn-secondary">Отмена</button>
+                    <button id="btn-save-new-task" type="button" class="btn-primary">Сохранить задачу</button>
+                </div>
+            </div>
+
+            <div id="tasks-list" class="tasks-list"></div>
+        </section>
+
+        <!-- ==========================================
+             ВКЛАДКА 2: ВИДЕО ТРЕНИРОВОК И ГИД ТЕХНИКИ
+             ========================================== -->
+        <section id="tab-videos" class="view-section">
+            <div class="card">
+                <div class="hero-top">
+                    <div>
+                        <span class="program-badge">🎬 ВИДЕО-ГИД ТЕХНИКИ</span>
+                        <h2 id="video-active-title" style="font-size: 20px; font-weight: 800;">Выберите тренировку</h2>
+                        <p id="video-active-desc" class="hero-desc">Встроенный аниматор фаз движения работает офлайн без сбоев</p>
+                    </div>
+                    <button id="btn-video-to-timer" type="button" class="btn-primary">⏱️ В таймер</button>
+                </div>
+
+                <div class="video-viewport-wrap">
+                    <canvas id="biomech-canvas" width="800" height="450"></canvas>
+                    <video id="custom-html5-video" controls playsinline style="display: none;"></video>
+                    <iframe id="custom-yt-iframe" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="display: none;"></iframe>
+
+                    <div id="biomech-hud" class="phase-hud-bar">
+                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                            <span id="biomech-phase-pill" class="phase-pill">ФАЗА 1: СТАРТ</span>
+                            <span id="biomech-phase-tip" style="font-size: 12.5px; font-weight: 600;">Примите устойчивое положение</span>
+                        </div>
+                        <div style="font-size: 12.5px; font-weight: 800; color: #38bdf8;">
+                            Цикл: <span id="biomech-rep-counter">1</span> • Скорость: <span id="biomech-speed-label">1.0x</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="embed-fallback-banner" class="embed-fallback-banner">
+                    <span id="embed-fallback-text">Внешний плеер может быть ограничен настройками сайта или сети. Встроенный гид продолжает работу.</span>
+                    <a id="embed-external-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="text-decoration: none; padding: 7px 12px; font-size: 12px;">
+                        ↗ Открыть видео в новой вкладке
+                    </a>
+                </div>
+
+                <div class="video-controls-bar">
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button id="btn-video-play" type="button" class="btn-primary">⏸ Пауза</button>
+                        <button id="btn-video-anim-mode" type="button" class="btn-secondary">🤖 Визуальный гид</button>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                        <span style="font-size: 12px; color: var(--text-secondary); font-weight: 700;">Темп:</span>
+                        <button type="button" class="preset-btn video-speed-btn" data-speed="0.5">0.5x</button>
+                        <button type="button" class="preset-btn video-speed-btn selected" data-speed="1">1x</button>
+                        <button type="button" class="preset-btn video-speed-btn" data-speed="1.5">1.5x</button>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-color);">
+                    <input type="text" id="custom-video-url-input" class="form-control" style="flex: 1; min-width: 210px;" placeholder="Ссылка на YouTube или прямой файл .mp4 / .webm">
+                    <button id="btn-save-video-url" type="button" class="btn-secondary">💾 Сохранить ссылку</button>
+                    <button id="btn-clear-video-url" type="button" class="btn-secondary">↺ Только гид</button>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <div id="video-gender-filters" class="filter-chips">
+                    <button type="button" class="chip-btn active" data-vgender="all">Все</button>
+                    <button type="button" class="chip-btn" data-vgender="male">👨 Мужские</button>
+                    <button type="button" class="chip-btn" data-vgender="female">👩 Женские</button>
+                </div>
+                <div id="video-cat-filters" class="filter-chips">
+                    <button type="button" class="chip-btn active" data-vcat="all">Все категории</button>
+                    <button type="button" class="chip-btn" data-vcat="Сила">Сила</button>
+                    <button type="button" class="chip-btn" data-vcat="Кардио">Кардио</button>
+                    <button type="button" class="chip-btn" data-vcat="Гибкость">Гибкость</button>
+                    <button type="button" class="chip-btn" data-vcat="Привычки">Привычки</button>
+                </div>
+            </div>
+
+            <div id="video-catalog-grid" class="video-catalog-grid"></div>
+        </section>
+
+        <!-- ==========================================
+             ВКЛАДКА 3: ТАЙМЕР ТРЕНИРОВКИ
+             ========================================== -->
+        <section id="tab-timer" class="view-section">
+            <div class="timer-container">
+                <div class="timer-modes">
+                    <button type="button" class="mode-btn active" data-tmode="countdown">⏳ Обратный отсчёт</button>
+                    <button type="button" class="mode-btn" data-tmode="stopwatch">⏱️ Секундомер</button>
+                </div>
+
+                <div id="timer-workout-name" class="program-badge" style="margin-bottom: 14px;">Свободная тренировка</div>
+
+                <div class="ring-wrapper">
+                    <svg class="ring-svg" width="224" height="224" viewBox="0 0 224 224">
+                        <circle class="ring-bg" cx="112" cy="112" r="100"></circle>
+                        <circle id="timer-ring" class="ring-progress" cx="112" cy="112" r="100"></circle>
+                    </svg>
+                    <div style="position: relative; z-index: 2;">
+                        <div id="timer-phase" style="font-size: 11px; font-weight: 800; color: var(--accent); letter-spacing: 0.8px;">ГОТОВ</div>
+                        <div id="timer-display" class="timer-digits">15:00</div>
+                        <div id="timer-sub-info" style="font-size: 12.5px; color: var(--text-secondary); margin-top: 4px;">~120 ккал</div>
+                    </div>
+                </div>
+
+                <div id="countdown-controls">
+                    <div id="countdown-presets" class="presets-grid">
+                        <button type="button" class="preset-btn" data-mins="1">1 мин</button>
+                        <button type="button" class="preset-btn" data-mins="5">5 мин</button>
+                        <button type="button" class="preset-btn" data-mins="10">10 мин</button>
+                        <button type="button" class="preset-btn selected" data-mins="15">15 мин</button>
+                        <button type="button" class="preset-btn" data-mins="30">30 мин</button>
+                        <button type="button" class="preset-btn" data-mins="45">45 мин</button>
+                    </div>
+
+                    <div class="custom-mins-row">
+                        <label for="custom-timer-mins">Своя длительность (мин):</label>
+                        <input type="number" id="custom-timer-mins" class="form-control" style="width: 84px; padding: 7px 10px; text-align: center;" value="15" min="1" max="240">
+                    </div>
+                </div>
+
+                <div class="timer-controls">
+                    <button id="timer-start-btn" type="button" class="btn-timer-main">▶ Старт</button>
+                    <button id="timer-pause-btn" type="button" class="btn-timer-reset">⏸ Пауза</button>
+                    <button id="timer-reset-btn" type="button" class="btn-timer-reset">↺ Сброс</button>
+                </div>
+
+                <button id="timer-finish-btn" type="button" class="btn-finish-save">
+                    ✅ Завершить и записать в историю
+                </button>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             ВКЛАДКА 4: ИСТОРИЯ ТРЕНИРОВОК
+             ========================================== -->
+        <section id="tab-history" class="view-section">
+            <div class="history-summary">
+                <div class="summary-card">
+                    <div id="hist-total-workouts" class="summary-val">0</div>
+                    <div class="summary-lbl">Записей</div>
+                </div>
+                <div class="summary-card">
+                    <div id="hist-total-mins" class="summary-val">0 мин</div>
+                    <div class="summary-lbl">Время</div>
+                </div>
+                <div class="summary-card">
+                    <div id="hist-total-kcal" class="summary-val">0</div>
+                    <div class="summary-lbl">Ккал</div>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <div id="history-filters" class="filter-chips">
+                    <button type="button" class="chip-btn active" data-hfilter="all">Все</button>
+                    <button type="button" class="chip-btn" data-hfilter="male">👨 Мужские</button>
+                    <button type="button" class="chip-btn" data-hfilter="female">👩 Женские</button>
+                </div>
+
+                <button id="btn-open-clear-history" type="button" class="btn-danger-soft">🗑️ Очистить историю</button>
+            </div>
+
+            <div id="history-list" class="history-list"></div>
+        </section>
+    </div>
+
+    <!-- Мобильный нижний таб-бар -->
+    <nav class="mobile-tabbar">
+        <button type="button" class="mob-tab active" data-tab="tasks">
+            <span class="tab-icon">📋</span>
+            <span>Задачи</span>
+        </button>
+        <button type="button" class="mob-tab" data-tab="videos">
+            <span class="tab-icon">🎬</span>
+            <span>Видео</span>
+        </button>
+        <button type="button" class="mob-tab" data-tab="timer">
+            <span class="tab-icon">⏱️</span>
+            <span>Таймер</span>
+        </button>
+        <button type="button" class="mob-tab" data-tab="history">
+            <span class="tab-icon">📊</span>
+            <span>История</span>
+        </button>
+    </nav>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // ==========================================
+            // БЕЗОПАСНОЕ ХРАНИЛИЩЕ И БАЗОВЫЕ ДАННЫЕ
+            // ==========================================
+            const STORAGE_KEY = '1fit_tracker_reliable_v2';
+            const RING_LEN = 2 * Math.PI * 100;
+
+            const PRESETS = {
+                male: {
+                    badge: 'МУЖСКАЯ ПРОГРАММА • СИЛА И ВЫНОСЛИВОСТЬ',
+                    label: 'Мужской профиль',
+                    subdesc: 'Фокус: базовые движения, турник, бокс и выносливость',
+                    multiplier: 1.15,
+                    tasks: [
+                        {
+                            id: 'm_1',
+                            title: 'Суставная разминка и мобилизация',
+                            category: 'Гибкость',
+                            duration: 10,
+                            kcal: 65,
+                            videoUrl: '',
+                            howTo: {
+                                steps: [
+                                    'Встаньте ровно, стопы на ширине плеч, колени мягкие.',
+                                    'Выполните круговые движения в плечевых, тазобедренных и голеностопных суставах по 8–10 раз в каждую сторону.',
+                                    'Запустите таймер на 10 минут и отметьте задачу выполненной.'
+                                ],
+                                safety: [
+                                    'Двигайтесь без резких рывков и боли в суставах.',
+                                    'Дышите ровно через нос.'
+                                ],
+                                mistakes: [
+                                    'Слишком быстрый темп в ущерб амплитуде.',
+                                    'Задержка дыхания при наклонах.'
+                                ]
+                            }
+                        },
+                        {
+                            id: 'm_2',
+                            title: 'Жим и силовая работа на грудь / плечи',
+                            category: 'Сила',
+                            duration: 25,
+                            kcal: 240,
+                            videoUrl: '',
+                            howTo: {
+                                steps: [
+                                    'Сведите лопатки, сохраняйте естественный прогиб в пояснице и плотный упор стопами в пол.',
+                                    'Опускайте вес подконтрольно на вдохе, выжимайте вверх на выдохе.',
+                                    'Сделайте 3–4 рабочих подхода с отдыхом 60–90 сек и отметьте выполнение.'
+                                ],
+                                safety: [
+                                    'Не отбивайте вес от груди или нижней точки.',
+                                    'Контролируйте запястья — держите их ровно.'
+                                ],
+                                mistakes: [
+                                    'Разведённые в стороны локти под 90° к корпусу.',
+                                    'Отрыв таза при финальном усилии.'
+                                ]
+                            }
+                        },
+                        {
+                            id: 'm_3',
+                            title: 'Подтягивания / отжимания на брусьях',
+                            category: 'Сила',
+                            duration: 20,
+                            kcal: 210,
+                            videoUrl: '',
+                            howTo: {
+                                steps: [
+                                    'Начните движение с опускания плеч вниз и сведения лопаток.',
+                                    'Выполните 4 подхода в комфортном темпе с запасом 1–2 повторения до отказа.',
+                                    'Используйте таймер для контроля отдыха между подходами.'
+                                ],
+                                safety: [
+                                    'Не бросайте тело резко вниз в нижней точке.',
+                                    'При дискомфорте в плечах уменьшите амплитуду.'
+                                ],
+                                mistakes: [
+                                    'Сильная раскачка корпусом.',
+                                    'Неполное разгибание рук внизу.'
+                                ]
+                            }
+                        },
+                        {
+                            id: 'm_4',
+                            title: 'Интервальное кардио / работа на снаряде',
+                            category: 'Кардио',
+                            duration: 15,
+                            kcal: 195,
+                            videoUrl: '',
+                            howTo: {
+                                steps: [
+                                    'Включите таймер на 15 минут.',
+                                    'Чередуйте 40 сек активной работы и 20 сек спокойного восстановления.',
+                                    'После завершения отметьте задачу в списке.'
+                                ],
+                                safety: [
+                                    'Следите за пульсом, при головокружении снизьте темп.',
+                                    'Держите корпус собранным.'
+                                ],
+                                mistakes: [
+                                    'Слишком резкий старт без разминки.',
+                                    'Полная остановка с наклоном корпуса вниз сразу после ускорения.'
+                                ]
+                            }
+                        },
+                        {
+                            id: 'm_5',
+                            title: 'Водный баланс (2.5 л) и вечерняя прогулка',
+                            category: 'Привычки',
+                            duration: 15,
+                            kcal: 90,
+                            videoUrl: '',
+                            howTo: {
+                                steps: [
+                                    'Распределите приём воды равномерно в течение дня.',
+                                    'Пройдитесь на свежем воздухе в спокойном темпе.',
+                                    'Отметьте задачу выполненной в конце дня.'
+                                ],
+                                safety: [
+                                    'Пейте воду небольшими порциями.'
+                                ],
+                                mistakes: [
+                                    'Выпивать большой объём воды за один раз перед сном.'
+                                ]
+                            }
+                        }
+                    ]
+                },
+                female: {
+                    badge: 'ЖЕНСКАЯ ПРОГРАММА • ТОНУС И ГИБКОСТЬ',
+                    label: 'Женский профиль',
+                    subdesc: 'Фокус: ягодицы и ноги, йога, пилатес, осанка и кардио',
+                    multiplier: 0.95,
+                    tasks: [
+                        {
+                            id: 'f_1',
+                            title: 'Утренняя йога и раскрытие грудного отдела',
+                            category: 'Гибкость',
+                            duration: 15,
+                            kcal: 85,
+                            videoUrl: '',
+                            howTo: {
+                                steps: [
+                                    'Расстелите коврик и настройтесь на спокойное дыхание.',
+                                    'Выполните плавные потягивания, «кошку-корову» и раскрытие грудной клетки.',
+                                    'Запустите таймер на 15 минут и отметьте выполнение.'
+                                ],
+                                safety: [
+                                    'Не тянитесь через острую боль.',
+                                    'Двигайтесь плавно на выдохе.'
+                                ],
+                                mistakes: [
+                                    'Задержка дыхания в статичных позах.',
+                                    'Переразгибание в пояснице вместо работы грудного отдела.'
+                                ]
+                            }
+                        },
+                        {
+                            id: 'f_2',
+                            title: 'Ягодичный мост и обратные выпады',
+                            category: 'Сила',
+                            duration: 25,
+                            kcal: 190,
+                            videoUrl: '',
+                            howTo: {
+                                steps: [
+                                    'В ягодичном мосте опирайтесь на полную стопу, поднимайте таз за счёт ягодиц и фиксируйте верхнюю точку на 1 сек.',
+                                    'В обратных выпадах шагните назад, сохраняя переднее колено над стопой.',
+                                    'Выполните 3–4 подхода и отметьте задачу выполненной.'
+                                ],
+                                safety: [
+                                    'Не прогибайте чрезмерно поясницу в верхней точке моста.',
+                                    'Держите корпус ровно при шаге назад.'
+                                ],
+                                mistakes: [
+                                    'Колено уходит далеко вперёд за носок при выпаде.',
+                                    'Толчок только носками вместо стопы.'
+                                ]
+                            }
+                        },
+                        {
+                            id: 'f_3',
+                            title: 'Пилатес: мышцы кора и осанка',
+                            category: 'Гибкость',
+                            duration: 20,
+                            kcal: 125,
+                            videoUrl: '',
+                            howTo: {
+                                steps: [
+                                    'Прижмите поясницу к коврику в упражнениях лёжа на спине.',
+                                    'Выполняйте движения медленно с контролем живота и плеч.',
+                                    'После сессии отметьте задачу в чек-листе.'
+                                ],
+                                safety: [
+                                    'Не тяните себя за шею при подъёме корпуса.',
+                                    'Опускайте плечи от ушей.'
+                                ],
+                                mistakes: [
+                                    'Выпячивание живота вместо мягкого контроля кора.',
+                                    'Рывки за счёт инерции.'
+                                ]
+                            }
+                        },
+                        {
+                            id: 'f_4',
+                            title: 'Кардио-сессия в комфортном темпе',
+                            category: 'Кардио',
+                            duration: 20,
+                            kcal: 185,
+                            videoUrl: '',
+                            howTo: {
+                                steps: [
+                                    'Запустите таймер на 20 минут.',
+                                    'Поддерживайте бодрый темп ходьбы, степа или танцевального кардио.',
+                                    'Завершите таймер и отметьте задачу.'
+                                ],
+                                safety: [
+                                    'Подберите удобную амортизирующую обувь.',
+                                    'Следите за дыханием — вы должны мочь произнести короткую фразу.'
+                                ],
+                                mistakes: [
+                                    'Слишком высокая нагрузка с первых минут.',
+                                    'Сутулость при усталости.'
+                                ]
+                            }
+                        },
+                        {
+                            id: 'f_5',
+                            title: 'Вода (2 л) и вечерний стретчинг',
+                            category: 'Привычки',
+                            duration: 10,
+                            kcal: 55,
+                            videoUrl: '',
+                            howTo: {
+                                steps: [
+                                    'Проверьте дневную норму воды.',
+                                    'Сделайте спокойную растяжку бёдер, спины и шеи перед сном.',
+                                    'Отметьте задачу выполненной.'
+                                ],
+                                safety: [
+                                    'Растягивайтесь мягко, без пружинящих рывков.'
+                                ],
+                                mistakes: [
+                                    'Слишком интенсивная тренировка непосредственно перед сном.'
+                                ]
+                            }
+                        }
+                    ]
+                }
+            };
+
+            function clonePresetTasks(gender) {
+                const src = PRESETS[gender] ? PRESETS[gender].tasks : PRESETS.male.tasks;
+                return src.map((t, idx) => ({
+                    id: `${gender}_${Date.now()}_${idx}`,
+                    title: t.title,
+                    category: t.category,
+                    duration: t.duration,
+                    kcal: t.kcal,
+                    videoUrl: t.videoUrl || '',
+                    howTo: {
+                        steps: Array.isArray(t.howTo && t.howTo.steps) ? t.howTo.steps.slice() : [
+                            'Подготовьте место для тренировки и разберитесь с техникой.',
+                            'Выполните упражнение в комфортном темпе с контролем дыхания.',
+                            'Отметьте задачу выполненной или запишите время через таймер.'
+                        ],
+                        safety: Array.isArray(t.howTo && t.howTo.safety) ? t.howTo.safety.slice() : [
+                            'Избегайте резких движений и работайте без боли.'
+                        ],
+                        mistakes: Array.isArray(t.howTo && t.howTo.mistakes) ? t.howTo.mistakes.slice() : [
+                            'Нарушение техники ради скорости или веса.'
+                        ]
+                    },
+                    completed: false
+                }));
+            }
+
+            const defaultState = {
+                registered: false,
+                profile: {
+                    firstName: '',
+                    patronymic: '',
+                    lastName: '',
+                    goal: ''
+                },
+                gender: 'male',
+                tasksByGender: {
+                    male: clonePresetTasks('male'),
+                    female: clonePresetTasks('female')
+                },
+                history: [],
+                streak: 1,
+                lastActiveDate: new Date().toISOString().slice(0, 10)
+            };
+
+            let state = JSON.parse(JSON.stringify(defaultState));
+
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return;
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') {
+                        state.registered = Boolean(parsed.registered);
+                        state.profile = {
+                            firstName: String((parsed.profile && parsed.profile.firstName) || ''),
+                            patronymic: String((parsed.profile && parsed.profile.patronymic) || ''),
+                            lastName: String((parsed.profile && parsed.profile.lastName) || ''),
+                            goal: String((parsed.profile && parsed.profile.goal) || '')
+                        };
+                        state.gender = parsed.gender === 'female' ? 'female' : 'male';
+                        state.tasksByGender = {
+                            male: Array.isArray(parsed.tasksByGender && parsed.tasksByGender.male) && parsed.tasksByGender.male.length
+                                ? parsed.tasksByGender.male
+                                : clonePresetTasks('male'),
+                            female: Array.isArray(parsed.tasksByGender && parsed.tasksByGender.female) && parsed.tasksByGender.female.length
+                                ? parsed.tasksByGender.female
+                                : clonePresetTasks('female')
+                        };
+                        state.history = Array.isArray(parsed.history) ? parsed.history : [];
+                        state.streak = Number(parsed.streak) > 0 ? Number(parsed.streak) : 1;
+                        state.lastActiveDate = String(parsed.lastActiveDate || new Date().toISOString().slice(0, 10));
+                    }
+                } catch (err) {
+                    console.warn('Ошибка загрузки состояния:', err);
+                }
+
+                // Проверка серии дней
+                try {
+                    const today = new Date().toISOString().slice(0, 10);
+                    if (state.lastActiveDate !== today) {
+                        const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+                        state.streak = state.lastActiveDate === yesterday ? state.streak + 1 : 1;
+                        state.lastActiveDate = today;
+                        saveState();
+                    }
+                } catch (e) {}
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (err) {
+                    console.warn('Ошибка сохранения состояния:', err);
+                }
+            }
+
+            // ==========================================
+            // БЕЗОПАСНЫЙ ЗВУК (WEB AUDIO API)
+            // ==========================================
+            let audioCtx = null;
+            function playBeep(freq = 740, duration = 0.16, type = 'triangle') {
+                try {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioContextClass) return;
+                    if (!audioCtx) audioCtx = new AudioContextClass();
+                    if (audioCtx.state === 'suspended') {
+                        audioCtx.resume().catch(() => {});
+                    }
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + duration);
+                } catch (err) {
+                    // Игнорируем блокировку звука браузером
+                }
+            }
+
+            function playFinishMelody() {
+                [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+                    setTimeout(() => playBeep(f, 0.2, 'triangle'), idx * 110);
+                });
+            }
+
+            // ==========================================
+            // УВЕДОМЛЕНИЯ И ЭКРАНИРОВАНИЕ
+            // ==========================================
+            let toastTimer = null;
+            function showToast(msg) {
+                try {
+                    const el = document.getElementById('toast');
+                    if (!el) return;
+                    el.textContent = msg;
+                    el.classList.add('show');
+                    clearTimeout(toastTimer);
+                    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+                } catch (e) {}
+            }
+
+            function escapeHtml(str) {
+                return String(str || '').replace(/[&<>"']/g, (m) => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                }[m]));
+            }
+
+            function getFormattedUserName() {
+                const fn = (state.profile.firstName || '').trim();
+                const pt = (state.profile.patronymic || '').trim();
+                if (fn && pt) return `${fn} ${pt}`;
+                if (fn) return fn;
+                return 'Гость';
+            }
+
+            // ==========================================
+            // НАВИГАЦИЯ ПО ВКЛАДКАМ И ВЫБОР ПОЛА
+            // ==========================================
+            let activeTab = 'tasks';
+            let activeCategoryFilter = 'all';
+            let activeHistoryFilter = 'all';
+            let activeVideoGenderFilter = 'all';
+            let activeVideoCategoryFilter = 'all';
+            let currentVideoItem = null;
+            let currentHowToTask = null;
+
+            function switchTab(tabName) {
+                try {
+                    const allowed = ['tasks', 'videos', 'timer', 'history'];
+                    if (!allowed.includes(tabName)) tabName = 'tasks';
+                    activeTab = tabName;
+
+                    document.querySelectorAll('.view-section').forEach((sec) => {
+                        sec.classList.toggle('active', sec.id === `tab-${tabName}`);
+                    });
+                    document.querySelectorAll('.nav-tab-btn, .mob-tab').forEach((btn) => {
+                        btn.classList.toggle('active', btn.dataset.tab === tabName);
+                    });
+
+                    if (tabName === 'videos') {
+                        if (!currentVideoItem) {
+                            const tasks = getCurrentTasks();
+                            if (tasks.length) setActiveVideo(tasks[0], state.gender, false);
+                        }
+                        renderVideoCatalog();
+                    } else if (tabName === 'history') {
+                        renderHistory();
+                    }
+                } catch (err) {
+                    console.warn('Ошибка переключения вкладки:', err);
+                }
+            }
+
+            function applyGenderTheme(gender) {
+                const g = gender === 'female' ? 'female' : 'male';
+                state.gender = g;
+                document.body.classList.toggle('theme-female', g === 'female');
+
+                const btnM = document.getElementById('btn-gender-male');
+                const btnF = document.getElementById('btn-gender-female');
+                if (btnM) btnM.classList.toggle('active', g === 'male');
+                if (btnF) btnF.classList.toggle('active', g === 'female');
+
+                const cardM = document.getElementById('reg-card-male');
+                const cardF = document.getElementById('reg-card-female');
+                if (cardM) cardM.classList.toggle('selected', g === 'male');
+                if (cardF) cardF.classList.toggle('selected', g === 'female');
+
+                const preset = PRESETS[g];
+                const labelEl = document.getElementById('header-program-label');
+                const badgeEl = document.getElementById('program-badge');
+                const subEl = document.getElementById('hero-subdesc');
+                const greetEl = document.getElementById('hero-greeting');
+                const profNameEl = document.getElementById('header-user-name');
+
+                if (labelEl) labelEl.textContent = preset.label;
+                if (badgeEl) badgeEl.textContent = preset.badge;
+                if (subEl) subEl.textContent = preset.subdesc;
+                if (profNameEl) profNameEl.textContent = getFormattedUserName();
+
+                if (greetEl) {
+                    const who = getFormattedUserName();
+                    greetEl.textContent = state.registered
+                        ? `${who} — план на сегодня`
+                        : 'План тренировок на сегодня';
+                }
+
+                updateTimerCaloriesPreview();
+                saveState();
+                renderTasks();
+                if (activeTab === 'videos') renderVideoCatalog();
+            }
+
+            // ==========================================
+            // РЕГИСТРАЦИЯ И ПРОФИЛЬ
+            // ==========================================
+            let draftGender = 'male';
+
+            function openRegistrationModal(isEdit) {
+                try {
+                    const modal = document.getElementById('onboarding-modal');
+                    if (!modal) return;
+                    draftGender = state.gender || 'male';
+
+                    const fnEl = document.getElementById('reg-firstname');
+                    const ptEl = document.getElementById('reg-patronymic');
+                    const lnEl = document.getElementById('reg-lastname');
+                    const glEl = document.getElementById('reg-goal');
+                    const titleEl = document.getElementById('reg-modal-title');
+                    const cancelBtn = document.getElementById('reg-cancel-btn');
+
+                    if (fnEl) fnEl.value = state.profile.firstName || '';
+                    if (ptEl) ptEl.value = state.profile.patronymic || '';
+                    if (lnEl) lnEl.value = state.profile.lastName || '';
+                    if (glEl) glEl.value = state.profile.goal || '';
+                    if (titleEl) titleEl.textContent = isEdit ? 'Профиль и пол в 1Fit' : 'Регистрация в 1Fit';
+                    if (cancelBtn) cancelBtn.style.display = isEdit ? 'inline-flex' : 'none';
+
+                    const errFn = document.getElementById('err-firstname');
+                    const errPt = document.getElementById('err-patronymic');
+                    if (errFn) errFn.classList.remove('visible');
+                    if (errPt) errPt.classList.remove('visible');
+
+                    selectDraftGender(draftGender);
+                    modal.classList.add('open');
+                } catch (err) {
+                    console.warn('Ошибка открытия регистрации:', err);
+                }
+            }
+
+            function selectDraftGender(g) {
+                draftGender = g === 'female' ? 'female' : 'male';
+                const cardM = document.getElementById('reg-card-male');
+                const cardF = document.getElementById('reg-card-female');
+                if (cardM) cardM.classList.toggle('selected', draftGender === 'male');
+                if (cardF) cardF.classList.toggle('selected', draftGender === 'female');
+            }
+
+            function handleRegistrationSubmit() {
+                try {
+                    const fnEl = document.getElementById('reg-firstname');
+                    const ptEl = document.getElementById('reg-patronymic');
+                    const lnEl = document.getElementById('reg-lastname');
+                    const glEl = document.getElementById('reg-goal');
+                    const errFn = document.getElementById('err-firstname');
+                    const errPt = document.getElementById('err-patronymic');
+
+                    const firstName = fnEl ? fnEl.value.trim() : '';
+                    const patronymic = ptEl ? ptEl.value.trim() : '';
+                    const lastName = lnEl ? lnEl.value.trim() : '';
+                    const goal = glEl ? glEl.value.trim() : '';
+
+                    let hasError = false;
+                    if (!firstName) {
+                        if (errFn) errFn.classList.add('visible');
+                        hasError = true;
+                    } else if (errFn) {
+                        errFn.classList.remove('visible');
+                    }
+
+                    if (!patronymic) {
+                        if (errPt) errPt.classList.add('visible');
+                        hasError = true;
+                    } else if (errPt) {
+                        errPt.classList.remove('visible');
+                    }
+
+                    if (hasError) {
+                        showToast('⚠️ Заполните обязательные поля: Имя и Отчество');
+                        return;
+                    }
+
+                    state.registered = true;
+                    state.profile = { firstName, patronymic, lastName, goal };
+                    state.gender = draftGender;
+                    saveState();
+                    applyGenderTheme(state.gender);
+
+                    const modal = document.getElementById('onboarding-modal');
+                    if (modal) modal.classList.remove('open');
+
+                    playBeep(784, 0.16, 'triangle');
+                    showToast(`Добро пожаловать, ${firstName} ${patronymic}!`);
+                } catch (err) {
+                    console.warn('Ошибка сохранения регистрации:', err);
+                }
+            }
+
+            // ==========================================
+            // ЗАДАЧИ И «КАК СДЕЛАТЬ ЗАДАНИЕ»
+            // ==========================================
+            function getCurrentTasks() {
+                return state.tasksByGender[state.gender] || [];
+            }
+
+            function recordHistoryEntry(entry) {
+                try {
+                    const now = new Date();
+                    const dateStr = now.toLocaleDateString('ru-RU', { day: '2-digit', month: 'short', year: 'numeric' });
+                    const timeStr = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+                    state.history.unshift({
+                        id: `h_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                        userName: getFormattedUserName(),
+                        title: entry.title || 'Тренировка',
+                        category: entry.category || 'Тренировка',
+                        duration: Math.max(1, Number(entry.duration) || 10),
+                        kcal: Math.max(0, Number(entry.kcal) || 0),
+                        gender: entry.gender === 'female' ? 'female' : 'male',
+                        date: `${dateStr}, ${timeStr}`
+                    });
+                    saveState();
+                } catch (err) {
+                    console.warn('Ошибка записи в историю:', err);
+                }
+            }
+
+            function renderTasks() {
+                try {
+                    const tasks = getCurrentTasks();
+                    const listEl = document.getElementById('tasks-list');
+                    if (!listEl) return;
+
+                    const doneList = tasks.filter((t) => t.completed);
+                    const pct = tasks.length > 0 ? Math.round((doneList.length / tasks.length) * 100) : 0;
+                    const kcalSum = doneList.reduce((acc, t) => acc + (Number(t.kcal) || 0), 0);
+                    const minsSum = doneList.reduce((acc, t) => acc + (Number(t.duration) || 0), 0);
+
+                    const barEl = document.getElementById('daily-progress-bar');
+                    const mTasks = document.getElementById('metric-tasks');
+                    const mKcal = document.getElementById('metric-kcal');
+                    const mMins = document.getElementById('metric-mins');
+                    const streakEl = document.getElementById('streak-count');
+
+                    if (barEl) barEl.style.width = `${pct}%`;
+                    if (mTasks) mTasks.textContent = `${doneList.length} / ${tasks.length}`;
+                    if (mKcal) mKcal.textContent = `${kcalSum} ккал`;
+                    if (mMins) mMins.textContent = `${minsSum} мин`;
+                    if (streakEl) streakEl.textContent = String(state.streak);
+
+                    const visible = activeCategoryFilter === 'all'
+                        ? tasks
+                        : tasks.filter((t) => t.category === activeCategoryFilter);
+
+                    if (visible.length === 0) {
+                        listEl.innerHTML = `
+                            <div class="empty-state">
+                                <div style="font-size: 32px; margin-bottom: 8px;">📋</div>
+                                <div style="font-weight: 700; color: var(--text-primary);">В этой категории задач пока нет</div>
+                                <div style="font-size: 12.5px; margin-top: 4px;">Нажмите «➕ Новая задача» или выберите другую категорию</div>
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    listEl.innerHTML = visible.map((t) => `
+                        <div class="task-card ${t.completed ? 'completed' : ''}">
+                            <div class="task-top-row">
+                                <div class="task-left">
+                                    <button type="button" class="task-checkbox" data-toggle-task="${escapeHtml(t.id)}" title="Отметить выполнение">
+                                        ${t.completed ? '✓' : ''}
+                                    </button>
+                                    <div>
+                                        <div class="task-title">${escapeHtml(t.title)}</div>
+                                        <div class="task-meta">
+                                            <span class="cat-tag">${escapeHtml(t.category)}</span>
+                                            <span>⏱️ ${Number(t.duration) || 10} мин</span>
+                                            <span>🔥 ${Number(t.kcal) || 0} ккал</span>
+                                            ${t.videoUrl ? '<span class="cat-tag" style="color:#38bdf8;">🔗 Видео</span>' : ''}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="task-actions">
+                                    <button type="button" class="action-pill-btn how-btn" data-howto-task="${escapeHtml(t.id)}">📖 Как сделать</button>
+                                    <button type="button" class="action-pill-btn video-btn" data-video-task="${escapeHtml(t.id)}">🎬 Видео</button>
+                                    <button type="button" class="action-pill-btn timer-btn" data-timer-task="${escapeHtml(t.id)}">▶ Таймер</button>
+                                    <button type="button" class="action-pill-btn del-btn" data-delete-task="${escapeHtml(t.id)}" title="Удалить задачу">✕</button>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                } catch (err) {
+                    console.warn('Ошибка рендера задач:', err);
+                }
+            }
+
+            function openHowToModal(task) {
+                try {
+                    if (!task) return;
+                    currentHowToTask = task;
+                    const modal = document.getElementById('howto-modal');
+                    const titleEl = document.getElementById('howto-task-title');
+                    const metaEl = document.getElementById('howto-task-meta');
+                    const stepsEl = document.getElementById('howto-steps-list');
+                    const safetyEl = document.getElementById('howto-safety-list');
+                    const mistakesEl = document.getElementById('howto-mistakes-list');
+
+                    if (titleEl) titleEl.textContent = task.title;
+                    if (metaEl) metaEl.textContent = `Категория: ${task.category} • Длительность: ${task.duration} мин • Расход: ~${task.kcal} ккал`;
+
+                    const howTo = task.howTo || {};
+                    const steps = Array.isArray(howTo.steps) && howTo.steps.length
+                        ? howTo.steps
+                        : ['Примите правильное исходное положение.', 'Выполняйте упражнение ровно и подконтрольно.', 'Отметьте задачу выполненной или запустите таймер.'];
+                    const safety = Array.isArray(howTo.safety) && howTo.safety.length
+                        ? howTo.safety
+                        : ['Следите за дыханием и избегайте рывков.'];
+                    const mistakes = Array.isArray(howTo.mistakes) && howTo.mistakes.length
+                        ? howTo.mistakes
+                        : ['Слишком быстрый темп с потерей контроля над телом.'];
+
+                    if (stepsEl) stepsEl.innerHTML = steps.map((s) => `<li>${escapeHtml(s)}</li>`).join('');
+                    if (safetyEl) safetyEl.innerHTML = safety.map((s) => `<li>${escapeHtml(s)}</li>`).join('');
+                    if (mistakesEl) mistakesEl.innerHTML = mistakes.map((s) => `<li>${escapeHtml(s)}</li>`).join('');
+
+                    if (modal) modal.classList.add('open');
+                } catch (err) {
+                    console.warn('Ошибка открытия инструкции:', err);
+                }
+            }
+
+            // ==========================================
+            // ВИДЕО-ГИД И ПОДДЕРЖКА ССЫЛОК (YOUTUBE / MP4)
+            // ==========================================
+            const videoAnim = {
+                playing: true,
+                speed: 1.0,
+                phaseClock: 0,
+                cycleNum: 1,
+                forceGuide: false
+            };
+
+            function parseYouTubeId(url) {
+                if (!url) return null;
+                const m = String(url).trim().match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+                return m && m[1] ? m[1] : null;
+            }
+
+            function isDirectVideo(url) {
+                if (!url) return false;
+                return /\.(mp4|webm|ogg)(\?.*)?$/i.test(String(url).trim());
+            }
+
+            function showFallbackIfNeeded(url) {
+                const banner = document.getElementById('embed-fallback-banner');
+                const linkEl = document.getElementById('embed-external-link');
+                if (!banner || !linkEl) return;
+
+                if (url && !videoAnim.forceGuide && /^https?:\/\//i.test(url.trim())) {
+                    linkEl.href = url.trim();
+                    banner.classList.add('visible');
+                } else {
+                    banner.classList.remove('visible');
+                }
+            }
+
+            function applyVideoMedia(url) {
+                const canvasEl = document.getElementById('biomech-canvas');
+                const videoEl = document.getElementById('custom-html5-video');
+                const iframeEl = document.getElementById('custom-yt-iframe');
+                const hudEl = document.getElementById('biomech-hud');
+
+                if (videoEl) {
+                    try { videoEl.pause(); } catch (e) {}
+                    videoEl.removeAttribute('src');
+                    videoEl.style.display = 'none';
+                }
+                if (iframeEl) {
+                    iframeEl.src = '';
+                    iframeEl.style.display = 'none';
+                }
+
+                const ytId = !videoAnim.forceGuide ? parseYouTubeId(url) : null;
+                const direct = !videoAnim.forceGuide ? isDirectVideo(url) : false;
+
+                if (ytId && iframeEl) {
+                    if (canvasEl) canvasEl.style.display = 'none';
+                    if (hudEl) hudEl.style.display = 'none';
+                    iframeEl.style.display = 'block';
+                    iframeEl.src = `https://www.youtube.com/embed/${ytId}?rel=0&modestbranding=1`;
+                } else if (direct && videoEl) {
+                    if (canvasEl) canvasEl.style.display = 'none';
+                    if (hudEl) hudEl.style.display = 'none';
+                    videoEl.style.display = 'block';
+                    videoEl.src = url.trim();
+                    videoEl.playbackRate = videoAnim.speed;
+                    if (videoAnim.playing) {
+                        videoEl.play().catch(() => {});
+                    }
+                } else {
+                    if (canvasEl) canvasEl.style.display = 'block';
+                    if (hudEl) hudEl.style.display = 'flex';
+                }
+
+                showFallbackIfNeeded(url);
+            }
+
+            function setActiveVideo(item, gender, goToTab) {
+                try {
+                    if (!item) return;
+                    currentVideoItem = {
+                        id: item.id || String(Date.now()),
+                        title: item.title || 'Тренировка',
+                        category: item.category || 'Сила',
+                        duration: Number(item.duration) || 15,
+                        kcal: Number(item.kcal) || 100,
+                        videoUrl: item.videoUrl || '',
+                        gender: gender === 'female' ? 'female' : 'male'
+                    };
+                    videoAnim.forceGuide = false;
+                    videoAnim.phaseClock = 0;
+                    videoAnim.cycleNum = 1;
+                    videoAnim.playing = true;
+
+                    const titleEl = document.getElementById('video-active-title');
+                    const descEl = document.getElementById('video-active-desc');
+                    const urlInput = document.getElementById('custom-video-url-input');
+                    const playBtn = document.getElementById('btn-video-play');
+
+                    if (titleEl) titleEl.textContent = currentVideoItem.title;
+                    if (descEl) {
+                        descEl.textContent = `${currentVideoItem.category} • ~${currentVideoItem.duration} мин • Встроенный гид фаз движения активен`;
+                    }
+                    if (urlInput) urlInput.value = currentVideoItem.videoUrl || '';
+                    if (playBtn) playBtn.textContent = '⏸ Пауза';
+
+                    applyVideoMedia(currentVideoItem.videoUrl);
+                    if (goToTab) switchTab('videos');
+                } catch (err) {
+                    console.warn('Ошибка установки видео:', err);
+                }
+            }
+
+            function renderVideoCatalog() {
+                try {
+                    const grid = document.getElementById('video-catalog-grid');
+                    if (!grid) return;
+
+                    const combined = [];
+                    ['male', 'female'].forEach((g) => {
+                        const list = state.tasksByGender[g] || [];
+                        list.forEach((t) => {
+                            combined.push({
+                                id: t.id,
+                                title: t.title,
+                                category: t.category,
+                                duration: t.duration,
+                                kcal: t.kcal,
+                                videoUrl: t.videoUrl || '',
+                                gender: g
+                            });
+                        });
+                    });
+
+                    const filtered = combined.filter((item) => {
+                        const okG = activeVideoGenderFilter === 'all' || item.gender === activeVideoGenderFilter;
+                        const okC = activeVideoCategoryFilter === 'all' || item.category === activeVideoCategoryFilter;
+                        return okG && okC;
+                    });
+
+                    if (filtered.length === 0) {
+                        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Нет тренировок по выбранным фильтрам</div>`;
+                        return;
+                    }
+
+                    grid.innerHTML = filtered.map((item) => `
+                        <div class="video-card">
+                            <div>
+                                <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:8px;">
+                                    <span class="hist-badge-gender ${item.gender}">${item.gender === 'male' ? '👨 Мужской' : '👩 Женский'}</span>
+                                    <span class="cat-tag">${escapeHtml(item.category)}</span>
+                                    <span class="cat-tag">⏱️ ${item.duration} мин</span>
+                                </div>
+                                <div style="font-weight:800; font-size:15px; margin-bottom:4px;">${escapeHtml(item.title)}</div>
+                                <div style="font-size:12px; color:var(--text-secondary);">
+                                    ${item.videoUrl ? 'Привязана видео-ссылка + визуальный гид' : 'Интерактивный визуальный гид техники'}
+                                </div>
+                            </div>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <button type="button" class="btn-primary" style="padding:8px 12px; font-size:12px;" data-pick-video="${escapeHtml(item.id)}" data-pick-gender="${item.gender}">
+                                    ▶ Открыть гид
+                                </button>
+                                <button type="button" class="btn-secondary" style="padding:8px 12px; font-size:12px;" data-pick-howto="${escapeHtml(item.id)}" data-pick-gender="${item.gender}">
+                                    📖 Шаги
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+                } catch (err) {
+                    console.warn('Ошибка каталога видео:', err);
+                }
+            }
+
+            let lastAnimTs = performance.now();
+            function tickVideoGuide(now) {
+                try {
+                    const dt = Math.min((now - lastAnimTs) / 1000, 0.1);
+                    lastAnimTs = now;
+
+                    if (activeTab === 'videos') {
+                        const canvasEl = document.getElementById('biomech-canvas');
+                        if (canvasEl && canvasEl.style.display !== 'none') {
+                            if (videoAnim.playing) {
+                                const prevC = Math.floor(videoAnim.phaseClock / 4);
+                                videoAnim.phaseClock += dt * videoAnim.speed * 1.1;
+                                const currC = Math.floor(videoAnim.phaseClock / 4);
+                                if (currC > prevC) videoAnim.cycleNum += 1;
+                            }
+
+                            const pFloat = videoAnim.phaseClock % 4;
+                            const pIdx = Math.floor(pFloat);
+                            const pProg = pFloat - pIdx;
+
+                            const phases = [
+                                { badge: 'ФАЗА 1 • СТАРТ', tip: 'Займите исходное положение и включите корпус', col: '#38bdf8' },
+                                { badge: 'ФАЗА 2 • ВЫПОЛНЕНИЕ', tip: 'Плавное рабочее движение на выдохе', col: '#a855f7' },
+                                { badge: 'ФАЗА 3 • ФИКСАЦИЯ', tip: 'Короткая пауза в пике без рывков', col: '#10b981' },
+                                { badge: 'ФАЗА 4 • ВОЗВРАТ', tip: 'Подконтрольный возврат на вдохе', col: '#f59e0b' }
+                            ];
+                            const curP = phases[pIdx] || phases[0];
+
+                            let amp = 0;
+                            if (pIdx === 0) amp = 0.15 * pProg;
+                            else if (pIdx === 1) amp = 0.15 + 0.85 * pProg;
+                            else if (pIdx === 2) amp = 1.0;
+                            else amp = 1.0 * (1 - pProg);
+
+                            const ctx = canvasEl.getContext('2d');
+                            const w = canvasEl.width;
+                            const h = canvasEl.height;
+
+                            ctx.fillStyle = '#0c1120';
+                            ctx.fillRect(0, 0, w, h);
+
+                            const floorY = h - 76;
+                            ctx.fillStyle = '#18213a';
+                            ctx.fillRect(0, floorY, w, 76);
+
+                            const cx = w * 0.5;
+                            const drop = amp * 36;
+                            const hipY = floorY - 92 + drop;
+                            const shoulderY = hipY - 74 + drop * 0.3;
+                            const headY = shoulderY - 26;
+
+                            // Индикатор амплитуды слева
+                            ctx.fillStyle = 'rgba(255,255,255,0.08)';
+                            ctx.fillRect(46, 60, 14, floorY - 80);
+                            const fillH = (floorY - 80) * amp;
+                            ctx.fillStyle = curP.col;
+                            ctx.fillRect(46, floorY - 20 - fillH, 14, fillH);
+
+                            // Ноги
+                            ctx.strokeStyle = '#94a3b8';
+                            ctx.lineWidth = 9;
+                            ctx.lineCap = 'round';
+                            ctx.beginPath();
+                            ctx.moveTo(cx - 10, hipY);
+                            ctx.lineTo(cx - 26, hipY + 42);
+                            ctx.lineTo(cx - 16, floorY);
+                            ctx.moveTo(cx + 10, hipY);
+                            ctx.lineTo(cx + 26, hipY + 42);
+                            ctx.lineTo(cx + 16, floorY);
+                            ctx.stroke();
+
+                            // Корпус
+                            ctx.strokeStyle = state.gender === 'female' ? '#ec4899' : '#ff3b30';
+                            ctx.lineWidth = 15;
+                            ctx.beginPath();
+                            ctx.moveTo(cx, hipY);
+                            ctx.lineTo(cx, shoulderY);
+                            ctx.stroke();
+
+                            // Голова
+                            ctx.fillStyle = '#f1c27d';
+                            ctx.beginPath();
+                            ctx.arc(cx, headY, 17, 0, Math.PI * 2);
+                            ctx.fill();
+
+                            // Руки
+                            const armY = shoulderY - amp * 58 + 20;
+                            ctx.strokeStyle = '#38bdf8';
+                            ctx.lineWidth = 8;
+                            ctx.beginPath();
+                            ctx.moveTo(cx - 12, shoulderY + 4);
+                            ctx.lineTo(cx - 44, armY);
+                            ctx.moveTo(cx + 12, shoulderY + 4);
+                            ctx.lineTo(cx + 44, armY);
+                            ctx.stroke();
+
+                            const pillEl = document.getElementById('biomech-phase-pill');
+                            const tipEl = document.getElementById('biomech-phase-tip');
+                            const repEl = document.getElementById('biomech-rep-counter');
+                            const spdEl = document.getElementById('biomech-speed-label');
+
+                            if (pillEl) {
+                                pillEl.textContent = curP.badge;
+                                pillEl.style.background = curP.col;
+                            }
+                            if (tipEl) tipEl.textContent = curP.tip;
+                            if (repEl) repEl.textContent = String(videoAnim.cycleNum);
+                            if (spdEl) spdEl.textContent = `${videoAnim.speed.toFixed(1)}x`;
+                        }
+                    }
+                } catch (err) {}
+                requestAnimationFrame(tickVideoGuide);
+            }
+            requestAnimationFrame(tickVideoGuide);
+
+            // ==========================================
+            // ТАЙМЕР ТРЕНИРОВКИ (ОБРАТНЫЙ ОТСЧЁТ / СЕКУНДОМЕР)
+            // ==========================================
+            const timer = {
+                mode: 'countdown', // 'countdown' | 'stopwatch'
+                running: false,
+                intervalId: null,
+                targetSeconds: 15 * 60,
+                remainingSeconds: 15 * 60,
+                elapsedSeconds: 0,
+                linkedTaskId: null,
+                workoutTitle: 'Свободная тренировка'
+            };
+
+            function formatMMSS(sec) {
+                const s = Math.max(0, Math.floor(sec));
+                const mins = Math.floor(s / 60);
+                const rem = s % 60;
+                return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+            }
+
+            function updateTimerCaloriesPreview() {
+                try {
+                    const mult = PRESETS[state.gender] ? PRESETS[state.gender].multiplier : 1;
+                    const mins = timer.mode === 'stopwatch'
+                        ? Math.max(1, Math.round(timer.elapsedSeconds / 60))
+                        : Math.max(1, Math.round(timer.targetSeconds / 60));
+                    const est = Math.round(mins * 8.5 * mult);
+                    const subEl = document.getElementById('timer-sub-info');
+                    if (subEl) subEl.textContent = `~${est} ккал (${state.gender === 'male' ? 'Муж.' : 'Жен.'})`;
+                } catch (e) {}
+            }
+
+            function renderTimerUI() {
+                try {
+                    const dispEl = document.getElementById('timer-display');
+                    const ringEl = document.getElementById('timer-ring');
+                    const phaseEl = document.getElementById('timer-phase');
+                    const nameEl = document.getElementById('timer-workout-name');
+
+                    if (nameEl) nameEl.textContent = timer.workoutTitle;
+
+                    let ratio = 1;
+                    if (timer.mode === 'stopwatch') {
+                        if (dispEl) dispEl.textContent = formatMMSS(timer.elapsedSeconds);
+                        if (phaseEl) phaseEl.textContent = timer.running ? 'ИДЁТ ОТСЧЁТ' : 'СЕКУНДОМЕР';
+                        ratio = (timer.elapsedSeconds % 60) / 60;
+                    } else {
+                        if (dispEl) dispEl.textContent = formatMMSS(timer.remainingSeconds);
+                        if (phaseEl) phaseEl.textContent = timer.running ? 'ТРЕНИРОВКА ИДЁТ' : 'ОБРАТНЫЙ ОТСЧЁТ';
+                        ratio = timer.targetSeconds > 0 ? timer.remainingSeconds / timer.targetSeconds : 0;
+                    }
+
+                    if (ringEl) {
+                        ringEl.style.strokeDasharray = String(RING_LEN);
+                        ringEl.style.strokeDashoffset = String(RING_LEN * (1 - Math.max(0, Math.min(1, ratio))));
+                    }
+                    updateTimerCaloriesPreview();
+                } catch (err) {
+                    console.warn('Ошибка обновления таймера:', err);
+                }
+            }
+
+            function stopTimerInterval() {
+                timer.running = false;
+                if (timer.intervalId) {
+                    clearInterval(timer.intervalId);
+                    timer.intervalId = null;
+                }
+            }
+
+            function startTimer() {
+                if (timer.running) return;
+                playBeep(660, 0.1, 'sine');
+                timer.running = true;
+                renderTimerUI();
+                timer.intervalId = setInterval(() => {
+                    timer.elapsedSeconds += 1;
+                    if (timer.mode === 'countdown') {
+                        timer.remainingSeconds -= 1;
+                        if (timer.remainingSeconds <= 0) {
+                            timer.remainingSeconds = 0;
+                            stopTimerInterval();
+                            renderTimerUI();
+                            playFinishMelody();
+                            finishTimerAndSave(true);
+                            return;
+                        }
+                    }
+                    renderTimerUI();
+                }, 1000);
+            }
+
+            function pauseTimer() {
+                if (!timer.running) return;
+                stopTimerInterval();
+                renderTimerUI();
+                showToast('⏸ Таймер на паузе');
+            }
+
+            function resetTimer() {
+                stopTimerInterval();
+                timer.elapsedSeconds = 0;
+                timer.remainingSeconds = timer.targetSeconds;
+                renderTimerUI();
+                showToast('↺ Таймер сброшен');
+            }
+
+            function setCountdownDuration(mins) {
+                const validMins = Math.max(1, Math.min(240, parseInt(mins, 10) || 15));
+                stopTimerInterval();
+                timer.targetSeconds = validMins * 60;
+                timer.remainingSeconds = validMins * 60;
+                timer.elapsedSeconds = 0;
+
+                const customInput = document.getElementById('custom-timer-mins');
+                if (customInput) customInput.value = String(validMins);
+
+                document.querySelectorAll('#countdown-presets .preset-btn').forEach((btn) => {
+                    btn.classList.toggle('selected', Number(btn.dataset.mins) === validMins);
+                });
+                renderTimerUI();
+            }
+
+            function finishTimerAndSave(autoCompleted) {
+                try {
+                    stopTimerInterval();
+                    const mult = PRESETS[state.gender] ? PRESETS[state.gender].multiplier : 1;
+                    const spentMins = timer.mode === 'stopwatch'
+                        ? Math.max(1, Math.round(timer.elapsedSeconds / 60))
+                        : Math.max(1, Math.round((timer.elapsedSeconds || timer.targetSeconds) / 60));
+                    const kcal = Math.round(spentMins * 8.5 * mult);
+
+                    if (timer.linkedTaskId) {
+                        const t = getCurrentTasks().find((x) => x.id === timer.linkedTaskId);
+                        if (t && !t.completed) t.completed = true;
+                    }
+
+                    recordHistoryEntry({
+                        title: timer.workoutTitle,
+                        category: timer.mode === 'stopwatch' ? 'Секундомер' : 'Таймер',
+                        duration: spentMins,
+                        kcal,
+                        gender: state.gender
+                    });
+
+                    timer.linkedTaskId = null;
+                    timer.workoutTitle = 'Свободная тренировка';
+                    timer.elapsedSeconds = 0;
+                    timer.remainingSeconds = timer.targetSeconds;
+
+                    saveState();
+                    renderTasks();
+                    renderHistory();
+                    renderTimerUI();
+
+                    if (!autoCompleted) playFinishMelody();
+                    showToast(`✅ Записано в историю: ${timer.workoutTitle} (${spentMins} мин)`);
+                } catch (err) {
+                    console.warn('Ошибка сохранения тренировки по таймеру:', err);
+                }
+            }
+
+            // ==========================================
+            // ИСТОРИЯ ТРЕНИРОВОК
+            // ==========================================
+            function renderHistory() {
+                try {
+                    const all = state.history || [];
+                    const totalCount = all.length;
+                    const totalMins = all.reduce((acc, item) => acc + (Number(item.duration) || 0), 0);
+                    const totalKcal = all.reduce((acc, item) => acc + (Number(item.kcal) || 0), 0);
+
+                    const elCount = document.getElementById('hist-total-workouts');
+                    const elMins = document.getElementById('hist-total-mins');
+                    const elKcal = document.getElementById('hist-total-kcal');
+                    const listEl = document.getElementById('history-list');
+
+                    if (elCount) elCount.textContent = String(totalCount);
+                    if (elMins) elMins.textContent = `${totalMins} мин`;
+                    if (elKcal) elKcal.textContent = String(totalKcal);
+
+                    if (!listEl) return;
+
+                    const filtered = activeHistoryFilter === 'all'
+                        ? all
+                        : all.filter((item) => item.gender === activeHistoryFilter);
+
+                    if (filtered.length === 0) {
+                        listEl.innerHTML = `
+                            <div class="empty-state">
+                                <div style="font-size: 32px; margin-bottom: 8px;">📊</div>
+                                <div style="font-weight: 700; color: var(--text-primary);">Записей пока нет</div>
+                                <div style="font-size: 12.5px; margin-top: 4px;">Отметьте задачу выполненной или завершите таймер тренировки</div>
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    listEl.innerHTML = filtered.map((item) => `
+                        <div class="history-item">
+                            <div style="min-width: 0; flex: 1;">
+                                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+                                    <span class="hist-badge-gender ${item.gender}">${item.gender === 'male' ? '👨 Мужской' : '👩 Женский'}</span>
+                                    <span style="font-size:12px; font-weight:700;">👤 ${escapeHtml(item.userName || getFormattedUserName())}</span>
+                                    <span style="font-size:12px; color:var(--text-secondary);">${escapeHtml(item.date)}</span>
+                                </div>
+                                <div style="font-weight:800; font-size:14.5px; margin-bottom:3px;">${escapeHtml(item.title)}</div>
+                                <div style="font-size:12px; color:var(--text-secondary); display:flex; gap:10px; flex-wrap:wrap;">
+                                    <span>📌 ${escapeHtml(item.category)}</span>
+                                    <span>⏱️ ${Number(item.duration) || 1} мин</span>
+                                    <span style="color:var(--accent); font-weight:700;">🔥 ${Number(item.kcal) || 0} ккал</span>
+                                </div>
+                            </div>
+                            <button type="button" class="action-pill-btn del-btn" data-del-history="${escapeHtml(item.id)}" title="Удалить запись">✕</button>
+                        </div>
+                    `).join('');
+                } catch (err) {
+                    console.warn('Ошибка рендера истории:', err);
+                }
+            }
+
+            // ==========================================
+            // ПРИВЯЗКА СОБЫТИЙ ПОСЛЕ ЗАГРУЗКИ DOM
+            // ==========================================
+            function bindEvents() {
+                // Вкладки (десктоп + мобильный бар)
+                document.querySelectorAll('[data-tab]').forEach((btn) => {
+                    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+                });
+
+                // Переключение пола в шапке
+                const btnMale = document.getElementById('btn-gender-male');
+                const btnFemale = document.getElementById('btn-gender-female');
+                if (btnMale) btnMale.addEventListener('click', () => applyGenderTheme('male'));
+                if (btnFemale) btnFemale.addEventListener('click', () => applyGenderTheme('female'));
+
+                // Регистрация и профиль
+                const editProfBtn = document.getElementById('btn-edit-profile');
+                const regCardM = document.getElementById('reg-card-male');
+                const regCardF = document.getElementById('reg-card-female');
+                const regSubmitBtn = document.getElementById('reg-submit-btn');
+                const regCancelBtn = document.getElementById('reg-cancel-btn');
+
+                if (editProfBtn) editProfBtn.addEventListener('click', () => openRegistrationModal(true));
+                if (regCardM) regCardM.addEventListener('click', () => selectDraftGender('male'));
+                if (regCardF) regCardF.addEventListener('click', () => selectDraftGender('female'));
+                if (regSubmitBtn) regSubmitBtn.addEventListener('click', handleRegistrationSubmit);
+                if (regCancelBtn) {
+                    regCancelBtn.addEventListener('click', () => {
+                        const m = document.getElementById('onboarding-modal');
+                        if (m) m.classList.remove('open');
+                    });
+                }
+
+                // Фильтры категорий задач
+                const catFilters = document.getElementById('category-filters');
+                if (catFilters) {
+                    catFilters.addEventListener('click', (e) => {
+                        const chip = e.target.closest('.chip-btn');
+                        if (!chip) return;
+                        activeCategoryFilter = chip.dataset.cat;
+                        catFilters.querySelectorAll('.chip-btn').forEach((b) => b.classList.toggle('active', b === chip));
+                        renderTasks();
+                    });
+                }
+
+                // Форма добавления задачи
+                const toggleAddBtn = document.getElementById('btn-toggle-add-task');
+                const cancelAddBtn = document.getElementById('btn-cancel-add-task');
+                const saveAddBtn = document.getElementById('btn-save-new-task');
+                const resetPlanBtn = document.getElementById('btn-reset-day-plan');
+
+                if (toggleAddBtn) {
+                    toggleAddBtn.addEventListener('click', () => {
+                        const p = document.getElementById('add-task-panel');
+                        if (p) p.classList.toggle('open');
+                    });
+                }
+                if (cancelAddBtn) {
+                    cancelAddBtn.addEventListener('click', () => {
+                        const p = document.getElementById('add-task-panel');
+                        if (p) p.classList.remove('open');
+                    });
+                }
+                if (saveAddBtn) {
+                    saveAddBtn.addEventListener('click', () => {
+                        const titleEl = document.getElementById('new-task-title');
+                        const catEl = document.getElementById('new-task-cat');
+                        const minsEl = document.getElementById('new-task-mins');
+                        const kcalEl = document.getElementById('new-task-kcal');
+                        const howEl = document.getElementById('new-task-howto');
+                        const vidEl = document.getElementById('new-task-video');
+
+                        const title = titleEl ? titleEl.value.trim() : '';
+                        if (!title) {
+                            showToast('⚠️ Введите название задачи');
+                            return;
+                        }
+
+                        const customHowText = howEl ? howEl.value.trim() : '';
+                        const newTask = {
+                            id: `custom_${Date.now()}`,
+                            title,
+                            category: catEl ? catEl.value : 'Сила',
+                            duration: Math.max(1, parseInt(minsEl && minsEl.value, 10) || 15),
+                            kcal: Math.max(0, parseInt(kcalEl && kcalEl.value, 10) || 100),
+                            videoUrl: vidEl ? vidEl.value.trim() : '',
+                            howTo: {
+                                steps: customHowText
+                                    ? [customHowText, 'Запустите таймер или отметьте задачу выполненной после завершения.']
+                                    : ['Подготовьте инвентарь и займите устойчивую позицию.', 'Выполните упражнение в ровном темпе.', 'Отметьте выполнение.'],
+                                safety: ['Контролируйте дыхание и избегайте резких рывков.'],
+                                mistakes: ['Потеря контроля над корпусом из-за спешки.']
+                            },
+                            completed: false
+                        };
+
+                        getCurrentTasks().unshift(newTask);
+                        if (titleEl) titleEl.value = '';
+                        if (howEl) howEl.value = '';
+                        if (vidEl) vidEl.value = '';
+
+                        const panel = document.getElementById('add-task-panel');
+                        if (panel) panel.classList.remove('open');
+
+                        saveState();
+                        renderTasks();
+                        playBeep(660, 0.12, 'triangle');
+                        showToast('✅ Задача добавлена');
+                    });
+                }
+
+                if (resetPlanBtn) {
+                    resetPlanBtn.addEventListener('click', () => {
+                        state.tasksByGender[state.gender] = clonePresetTasks(state.gender);
+                        saveState();
+                        renderTasks();
+                        showToast('🔄 План на день обновлён');
+                    });
+                }
+
+                // Делегирование действий на карточках задач
+                const tasksListEl = document.getElementById('tasks-list');
+                if (tasksListEl) {
+                    tasksListEl.addEventListener('click', (e) => {
+                        const toggleBtn = e.target.closest('[data-toggle-task]');
+                        if (toggleBtn) {
+                            const id = toggleBtn.dataset.toggleTask;
+                            const task = getCurrentTasks().find((t) => t.id === id);
+                            if (!task) return;
+                            task.completed = !task.completed;
+                            if (task.completed) {
+                                playBeep(880, 0.14, 'triangle');
+                                recordHistoryEntry({
+                                    title: task.title,
+                                    category: task.category,
+                                    duration: task.duration,
+                                    kcal: task.kcal,
+                                    gender: state.gender
+                                });
+                                showToast(`🔥 Выполнено и записано в историю: ${task.title}`);
+                            }
+                            saveState();
+                            renderTasks();
+                            renderHistory();
+                            return;
+                        }
+
+                        const howBtn = e.target.closest('[data-howto-task]');
+                        if (howBtn) {
+                            const task = getCurrentTasks().find((t) => t.id === howBtn.dataset.howtoTask);
+                            if (task) openHowToModal(task);
+                            return;
+                        }
+
+                        const vidBtn = e.target.closest('[data-video-task]');
+                        if (vidBtn) {
+                            const task = getCurrentTasks().find((t) => t.id === vidBtn.dataset.videoTask);
+                            if (task) setActiveVideo(task, state.gender, true);
+                            return;
+                        }
+
+                        const tmrBtn = e.target.closest('[data-timer-task]');
+                        if (tmrBtn) {
+                            const task = getCurrentTasks().find((t) => t.id === tmrBtn.dataset.timerTask);
+                            if (!task) return;
+                            timer.mode = 'countdown';
+                            document.querySelectorAll('[data-tmode]').forEach((b) => b.classList.toggle('active', b.dataset.tmode === 'countdown'));
+                            const cControls = document.getElementById('countdown-controls');
+                            if (cControls) cControls.style.display = 'block';
+                            timer.linkedTaskId = task.id;
+                            timer.workoutTitle = task.title;
+                            setCountdownDuration(task.duration);
+                            switchTab('timer');
+                            showToast(`⏱️ Таймер настроен: ${task.title}`);
+                            return;
+                        }
+
+                        const delBtn = e.target.closest('[data-delete-task]');
+                        if (delBtn) {
+                            const id = delBtn.dataset.deleteTask;
+                            state.tasksByGender[state.gender] = getCurrentTasks().filter((t) => t.id !== id);
+                            saveState();
+                            renderTasks();
+                            showToast('🗑️ Задача удалена');
+                        }
+                    });
+                }
+
+                // Модалка «Как сделать задание»
+                const howCloseBtn = document.getElementById('howto-close-btn');
+                const howModal = document.getElementById('howto-modal');
+                const howVideoBtn = document.getElementById('howto-open-video-btn');
+                const howTimerBtn = document.getElementById('howto-start-timer-btn');
+
+                if (howCloseBtn && howModal) {
+                    howCloseBtn.addEventListener('click', () => howModal.classList.remove('open'));
+                    howModal.addEventListener('click', (e) => {
+                        if (e.target === howModal) howModal.classList.remove('open');
+                    });
+                }
+                if (howVideoBtn) {
+                    howVideoBtn.addEventListener('click', () => {
+                        if (howModal) howModal.classList.remove('open');
+                        if (currentHowToTask) setActiveVideo(currentHowToTask, state.gender, true);
+                    });
+                }
+                if (howTimerBtn) {
+                    howTimerBtn.addEventListener('click', () => {
+                        if (howModal) howModal.classList.remove('open');
+                        if (currentHowToTask) {
+                            timer.mode = 'countdown';
+                            timer.linkedTaskId = currentHowToTask.id;
+                            timer.workoutTitle = currentHowToTask.title;
+                            setCountdownDuration(currentHowToTask.duration);
+                            switchTab('timer');
+                        }
+                    });
+                }
+
+                // Управление видео-гидом
+                const vidPlayBtn = document.getElementById('btn-video-play');
+                const vidAnimBtn = document.getElementById('btn-video-anim-mode');
+                const vidSaveUrlBtn = document.getElementById('btn-save-video-url');
+                const vidClearUrlBtn = document.getElementById('btn-clear-video-url');
+                const vidToTimerBtn = document.getElementById('btn-video-to-timer');
+
+                if (vidPlayBtn) {
+                    vidPlayBtn.addEventListener('click', () => {
+                        const vEl = document.getElementById('custom-html5-video');
+                        if (vEl && vEl.style.display !== 'none') {
+                            if (vEl.paused) {
+                                vEl.play().catch(() => {});
+                                videoAnim.playing = true;
+                            } else {
+                                vEl.pause();
+                                videoAnim.playing = false;
+                            }
+                        } else {
+                            videoAnim.playing = !videoAnim.playing;
+                        }
+                        vidPlayBtn.textContent = videoAnim.playing ? '⏸ Пауза' : '▶ Пуск';
+                    });
+                }
+
+                if (vidAnimBtn) {
+                    vidAnimBtn.addEventListener('click', () => {
+                        videoAnim.forceGuide = true;
+                        videoAnim.playing = true;
+                        applyVideoMedia('');
+                        if (vidPlayBtn) vidPlayBtn.textContent = '⏸ Пауза';
+                        showToast('🤖 Включён встроенный визуальный гид');
+                    });
+                }
+
+                document.querySelectorAll('.video-speed-btn').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const spd = parseFloat(btn.dataset.speed) || 1;
+                        videoAnim.speed = spd;
+                        document.querySelectorAll('.video-speed-btn').forEach((b) => b.classList.toggle('selected', b === btn));
+                        const vEl = document.getElementById('custom-html5-video');
+                        if (vEl) vEl.playbackRate = spd;
+                    });
+                });
+
+                if (vidSaveUrlBtn) {
+                    vidSaveUrlBtn.addEventListener('click', () => {
+                        const inp = document.getElementById('custom-video-url-input');
+                        const url = inp ? inp.value.trim() : '';
+                        if (!url) {
+                            showToast('⚠️ Введите ссылку на видео');
+                            return;
+                        }
+                        if (!currentVideoItem) {
+                            const first = getCurrentTasks()[0];
+                            if (first) setActiveVideo(first, state.gender, false);
+                        }
+                        if (currentVideoItem) {
+                            currentVideoItem.videoUrl = url;
+                            const list = state.tasksByGender[currentVideoItem.gender] || [];
+                            const found = list.find((t) => t.id === currentVideoItem.id);
+                            if (found) found.videoUrl = url;
+                            videoAnim.forceGuide = false;
+                            saveState();
+                            applyVideoMedia(url);
+                            renderTasks();
+                            renderVideoCatalog();
+                            showToast('💾 Видео-ссылка сохранена');
+                        }
+                    });
+                }
+
+                if (vidClearUrlBtn) {
+                    vidClearUrlBtn.addEventListener('click', () => {
+                        const inp = document.getElementById('custom-video-url-input');
+                        if (inp) inp.value = '';
+                        if (currentVideoItem) {
+                            currentVideoItem.videoUrl = '';
+                            const list = state.tasksByGender[currentVideoItem.gender] || [];
+                            const found = list.find((t) => t.id === currentVideoItem.id);
+                            if (found) found.videoUrl = '';
+                            videoAnim.forceGuide = false;
+                            saveState();
+                            applyVideoMedia('');
+                            renderTasks();
+                            renderVideoCatalog();
+                            showToast('↺ Ссылка очищена, активен гид');
+                        }
+                    });
+                }
+
+                if (vidToTimerBtn) {
+                    vidToTimerBtn.addEventListener('click', () => {
+                        timer.mode = 'countdown';
+                        document.querySelectorAll('[data-tmode]').forEach((b) => b.classList.toggle('active', b.dataset.tmode === 'countdown'));
+                        const cControls = document.getElementById('countdown-controls');
+                        if (cControls) cControls.style.display = 'block';
+                        if (currentVideoItem) {
+                            timer.workoutTitle = currentVideoItem.title;
+                            setCountdownDuration(currentVideoItem.duration);
+                        }
+                        switchTab('timer');
+                    });
+                }
+
+                // Фильтры каталога видео
+                const vgFilters = document.getElementById('video-gender-filters');
+                if (vgFilters) {
+                    vgFilters.addEventListener('click', (e) => {
+                        const chip = e.target.closest('.chip-btn');
+                        if (!chip) return;
+                        activeVideoGenderFilter = chip.dataset.vgender;
+                        vgFilters.querySelectorAll('.chip-btn').forEach((b) => b.classList.toggle('active', b === chip));
+                        renderVideoCatalog();
+                    });
+                }
+
+                const vcFilters = document.getElementById('video-cat-filters');
+                if (vcFilters) {
+                    vcFilters.addEventListener('click', (e) => {
+                        const chip = e.target.closest('.chip-btn');
+                        if (!chip) return;
+                        activeVideoCategoryFilter = chip.dataset.vcat;
+                        vcFilters.querySelectorAll('.chip-btn').forEach((b) => b.classList.toggle('active', b === chip));
+                        renderVideoCatalog();
+                    });
+                }
+
+                const vidGrid = document.getElementById('video-catalog-grid');
+                if (vidGrid) {
+                    vidGrid.addEventListener('click', (e) => {
+                        const pickVid = e.target.closest('[data-pick-video]');
+                        if (pickVid) {
+                            const g = pickVid.dataset.pickGender === 'female' ? 'female' : 'male';
+                            const item = (state.tasksByGender[g] || []).find((t) => t.id === pickVid.dataset.pickVideo);
+                            if (item) {
+                                setActiveVideo(item, g, false);
+                                const stage = document.querySelector('#tab-videos .card');
+                                if (stage) stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            }
+                            return;
+                        }
+
+                        const pickHow = e.target.closest('[data-pick-howto]');
+                        if (pickHow) {
+                            const g = pickHow.dataset.pickGender === 'female' ? 'female' : 'male';
+                            const item = (state.tasksByGender[g] || []).find((t) => t.id === pickHow.dataset.pickHowto);
+                            if (item) openHowToModal(item);
+                        }
+                    });
+                }
+
+                // Таймер: режимы, пресеты, кнопки
+                document.querySelectorAll('[data-tmode]').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        stopTimerInterval();
+                        timer.mode = btn.dataset.tmode === 'stopwatch' ? 'stopwatch' : 'countdown';
+                        document.querySelectorAll('[data-tmode]').forEach((b) => b.classList.toggle('active', b === btn));
+                        const cControls = document.getElementById('countdown-controls');
+                        if (cControls) cControls.style.display = timer.mode === 'countdown' ? 'block' : 'none';
+                        timer.elapsedSeconds = 0;
+                        timer.remainingSeconds = timer.targetSeconds;
+                        renderTimerUI();
+                    });
+                });
+
+                document.querySelectorAll('#countdown-presets .preset-btn').forEach((btn) => {
+                    btn.addEventListener('click', () => setCountdownDuration(btn.dataset.mins));
+                });
+
+                const customMinsInput = document.getElementById('custom-timer-mins');
+                if (customMinsInput) {
+                    customMinsInput.addEventListener('change', () => setCountdownDuration(customMinsInput.value));
+                }
+
+                const tStartBtn = document.getElementById('timer-start-btn');
+                const tPauseBtn = document.getElementById('timer-pause-btn');
+                const tResetBtn = document.getElementById('timer-reset-btn');
+                const tFinishBtn = document.getElementById('timer-finish-btn');
+
+                if (tStartBtn) tStartBtn.addEventListener('click', startTimer);
+                if (tPauseBtn) tPauseBtn.addEventListener('click', pauseTimer);
+                if (tResetBtn) tResetBtn.addEventListener('click', resetTimer);
+                if (tFinishBtn) tFinishBtn.addEventListener('click', () => finishTimerAndSave(false));
+
+                // История: фильтры, удаление, очистка с подтверждением
+                const hFilters = document.getElementById('history-filters');
+                if (hFilters) {
+                    hFilters.addEventListener('click', (e) => {
+                        const chip = e.target.closest('.chip-btn');
+                        if (!chip) return;
+                        activeHistoryFilter = chip.dataset.hfilter;
+                        hFilters.querySelectorAll('.chip-btn').forEach((b) => b.classList.toggle('active', b === chip));
+                        renderHistory();
+                    });
+                }
+
+                const hList = document.getElementById('history-list');
+                if (hList) {
+                    hList.addEventListener('click', (e) => {
+                        const delBtn = e.target.closest('[data-del-history]');
+                        if (!delBtn) return;
+                        const id = delBtn.dataset.delHistory;
+                        state.history = (state.history || []).filter((x) => x.id !== id);
+                        saveState();
+                        renderHistory();
+                        showToast('🗑️ Запись удалена');
+                    });
+                }
+
+                const openClearBtn = document.getElementById('btn-open-clear-history');
+                const clearModal = document.getElementById('confirm-clear-modal');
+                const clearCancelBtn = document.getElementById('confirm-clear-cancel');
+                const clearOkBtn = document.getElementById('confirm-clear-ok');
+
+                if (openClearBtn && clearModal) {
+                    openClearBtn.addEventListener('click', () => clearModal.classList.add('open'));
+                }
+                if (clearCancelBtn && clearModal) {
+                    clearCancelBtn.addEventListener('click', () => clearModal.classList.remove('open'));
+                }
+                if (clearOkBtn && clearModal) {
+                    clearOkBtn.addEventListener('click', () => {
+                        state.history = [];
+                        saveState();
+                        renderHistory();
+                        clearModal.classList.remove('open');
+                        showToast('🧹 История очищена');
+                    });
+                }
+            }
+
+            // ==========================================
+            // ЗАПУСК ПОСЛЕ ЗАГРУЗКИ DOM
+            // ==========================================
+            document.addEventListener('DOMContentLoaded', () => {
+                try {
+                    loadState();
+                    bindEvents();
+                    applyGenderTheme(state.gender);
+                    const initialTasks = getCurrentTasks();
+                    if (initialTasks.length) {
+                        setActiveVideo(initialTasks[0], state.gender, false);
+                    }
+                    renderTimerUI();
+                    renderHistory();
+
+                    if (!state.registered) {
+                        openRegistrationModal(false);
+                    }
+                } catch (err) {
+                    console.warn('Ошибка инициализации 1Fit:', err);
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
